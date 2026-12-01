@@ -1,0 +1,57 @@
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE public.staff (
+  staff_id integer NOT NULL DEFAULT nextval('staff_staff_id_seq'::regclass),
+  full_name character varying NOT NULL CHECK (btrim(full_name::text) <> ''::text),
+  email character varying NOT NULL UNIQUE CHECK (email::text ~ '^[^@\s]+@[^@\s]+\.[^@\s]+$'::text),
+  role character varying NOT NULL CHECK (btrim(role::text) <> ''::text),
+  auth_user_id uuid UNIQUE,
+  CONSTRAINT staff_pkey PRIMARY KEY (staff_id),
+  CONSTRAINT staff_auth_user_id_fkey FOREIGN KEY (auth_user_id) REFERENCES auth.users(id)
+);
+CREATE TABLE public.web_page (
+  page_id integer NOT NULL DEFAULT nextval('web_page_page_id_seq'::regclass),
+  page_title character varying NOT NULL CHECK (btrim(page_title::text) <> ''::text),
+  page_slug character varying NOT NULL UNIQUE CHECK (page_slug::text ~ '^/[a-z0-9/-]*$'::text),
+  CONSTRAINT web_page_pkey PRIMARY KEY (page_id)
+);
+CREATE TABLE public.audience (
+  audience_id integer NOT NULL DEFAULT nextval('audience_audience_id_seq'::regclass),
+  audience_name character varying NOT NULL UNIQUE CHECK (btrim(audience_name::text) <> ''::text),
+  CONSTRAINT audience_pkey PRIMARY KEY (audience_id)
+);
+CREATE TABLE public.content_item (
+  content_id integer NOT NULL DEFAULT nextval('content_item_content_id_seq'::regclass),
+  owner_staff_id integer NOT NULL,
+  page_id integer NOT NULL,
+  title character varying NOT NULL CHECK (btrim(title::text) <> ''::text),
+  body text NOT NULL CHECK (btrim(body) <> ''::text),
+  status text NOT NULL DEFAULT 'current'::text CHECK (status = ANY (ARRAY['current'::text, 'needs_update'::text, 'pending_review'::text, 'archived'::text])),
+  last_reviewed_date date NOT NULL DEFAULT CURRENT_DATE CHECK (last_reviewed_date <= CURRENT_DATE),
+  is_published boolean NOT NULL DEFAULT false,
+  CONSTRAINT content_item_pkey PRIMARY KEY (content_id),
+  CONSTRAINT fk_content_owner FOREIGN KEY (owner_staff_id) REFERENCES public.staff(staff_id),
+  CONSTRAINT fk_content_page FOREIGN KEY (page_id) REFERENCES public.web_page(page_id)
+);
+CREATE TABLE public.update_request (
+  request_id integer NOT NULL DEFAULT nextval('update_request_request_id_seq'::regclass),
+  content_id integer NOT NULL,
+  submitted_by_staff_id integer NOT NULL,
+  reviewed_by_staff_id integer,
+  proposed_details text NOT NULL CHECK (btrim(proposed_details) <> ''::text),
+  request_status text NOT NULL DEFAULT 'pending'::text CHECK (request_status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])),
+  submitted_at timestamp with time zone NOT NULL DEFAULT now(),
+  reviewed_at timestamp with time zone,
+  CONSTRAINT update_request_pkey PRIMARY KEY (request_id),
+  CONSTRAINT fk_request_content FOREIGN KEY (content_id) REFERENCES public.content_item(content_id),
+  CONSTRAINT fk_request_submitter FOREIGN KEY (submitted_by_staff_id) REFERENCES public.staff(staff_id),
+  CONSTRAINT fk_request_reviewer FOREIGN KEY (reviewed_by_staff_id) REFERENCES public.staff(staff_id)
+);
+CREATE TABLE public.content_audience (
+  content_id integer NOT NULL,
+  audience_id integer NOT NULL,
+  CONSTRAINT content_audience_pkey PRIMARY KEY (content_id, audience_id),
+  CONSTRAINT fk_ca_content FOREIGN KEY (content_id) REFERENCES public.content_item(content_id),
+  CONSTRAINT fk_ca_audience FOREIGN KEY (audience_id) REFERENCES public.audience(audience_id)
+);
