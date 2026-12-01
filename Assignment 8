@@ -1,0 +1,83 @@
+Assignment 8
+Testing, Evaluation, and Refinement
+Team Wellspring Content · Wellspring Content Update Manager
+Revised Repository Link: https://github.com/Caitxys/wellspring-on-main.git 
+
+INSTRUCTIONS:
+Template note (delete before exporting): Anything in [brackets] is for you to fill in. Steps and expected results are already written from the repo, but change them if your actual steps were different. Only record what really happened. Export as TeamWellspringContent_A8_Testing.pdf.
+Team and version
+•           Team: Caitlin Hartman, Rosa Vargas, Dylan McKoy, Preston Page, Hamshini Ananth, Andrew Looney
+•           Version tested: Repository commit 493e40a (github.com/Caitxys/wellspring-on-main)
+•           Version after improvement: Repository commit [new commit hash]
+•           Test accounts (fictional): Maya Okafor (Programs Lead), Jordan Ellis and Priya Shah (Content Owners), Dana Whitfield (Executive Director)
+Check results
+Check
+Steps and test data
+Expected result
+Actual result
+Status
+1. Create
+Signed in as Maya, open /staff/requests/new. Choose “Community Yoga.” Proposed details: “Add a Saturday 9:00 AM session starting January 10.” Submit.
+A green confirmation shows “Request #1 was submitted.” Supabase update_request has a new row with status pending, submitted by Maya.
+Same as expected
+Pass
+2. Read and related tables
+Signed in as Priya (owner of Community Yoga), open /staff/requests and reload.
+The request appears with the content title, its page title (web_page), and the submitter’s name, Maya Okafor (staff). It is still there after reloading.
+Same as expected
+Pass
+3. Update
+Signed in as Priya, open the request. Edit the website text to the new session time. Click “Approve and publish,” then reload.
+The request shows approved. In Supabase, content_item has the new text and status current, and the request records Priya as reviewer with a time.
+Same as expected
+Pass
+4. Filter
+Signed in as Dana, filter by pending, then approved. Then choose a status with no matching requests, then All.
+Only matching requests appear and the URL shows ?status=… The empty filter shows “No matching requests.” All restores the full list.
+Same as expected
+Pass
+5. Invalid input
+Signed in as Maya, send a direct POST to /api/requests from the browser console (README / Feature Guide Step 2 method). Use a valid content_id and proposed_details: ““.
+The server returns 400 with “Proposed details are required.” No new row is saved in update_request.
+Same as expected
+Pass
+6. Protected access
+First, as Maya, submit a request for a Jordan item (e.g., Youth Art Workshop). Then signed in as Priya, send a direct PATCH to /api/requests/[id] with {“decision”: “approved”, “new_body”: “Test text for an item I do not own.”}
+The server returns 403 with “Only the owner of this content item can review this request.” The request stays pending and the item’s text is unchanged.
+Same as expected
+Pass
+7. Usability
+A person outside the team attempts the main task (see Usability observations).
+They submit the request and find where to check its status without help.
+Same as expected
+Pass
+
+Usability observations
+Participant: A classmate from another team (Team Wellspring Inquiry). They hadn't seen our site before.
+Task: "You're the Programs Lead. The Saturday yoga class is moving to 10:00 AM. Ask for the website to be updated, then find where you would check whether it has been approved." (Participant signed in as Maya!)
+Completed? Yes, with a little hesitation and no help.
+Where they hesitated or got confused:
+Starting the request: On Maya's dashboard they paused for about 10 seconds before clicking "Submit a Content Request." They said they first looked for something about "Events" or "Programs," since a class time felt like an event change, not a "content request."
+Filling out the form: They weren't sure which page to pick in the "Page/Section" dropdown and chose "Programs" after scrolling past "Events." In the details box they typed "Saturday yoga now 10am." They said it wasn't clear whether to include the old time too, or whether a reviewer would know which class they meant.
+After submitting: The confirmation message showed up, but they weren't sure where the request went. They said, "I'd expect it to tell me where to track this."
+Checking approval: They found "My Requests" after checking the main nav and then the dashboard. They saw the status "Pending Review" and asked whether that means approved or still waiting. They guessed correctly that it was still waiting.
+Help we gave: None.
+Improvement and retest
+Finding
+Change made
+Retest and actual result
+Check 7 (usability): After submitting, the participant saw the confirmation but didn't know where the request went or where to track it. 
+Added a link to the success message: "Track this request in My update requests →" pointing to /staff/requests. File: src/pages/staff/requests/new.astro (the success branch of the submit script)
+Signed in as Maya, we submitted a request for Community Yoga. The confirmation showed the new link, and clicking it opened the request list with the new request at the top. [edit to match what happened] We submitted a valid request and approved it; both still worked. 
+
+
+Remaining issues
+Where to start a request: The participant first looked for "Events" or "Programs" because a class time felt like an event change. Staff who think of their work by program may still hesitate at "Submit an update request." We didn't rename the entry point in this round.
+Choosing the right content item: The dropdown lists every content item alphabetically with its page in parentheses, so it gets long and hard to scan as content grows. Leads may pick the wrong item, and owners then have to reject the request or fix it.
+No notification: Submitters have to come back and check the list to see whether a request was approved. Nothing tells them when the status changes.
+Contributions and AI use
+•           Caitlin Hartman: Planned the checks; ran checks 1–3; made the improvement and retest; wrote the report
+•           Rosa Vargas: Ran checks 4-5, made the improvement and retest
+•           Dylan Mckoy: Ran checks 5-6, made the improvement and retest
+•          Hamshini Ananth : Conducted Check 7, facilitated usability testing, documented participant observations, and evaluated the overall usability of the content update request process.
+AI use: We used Claude to review our repository, suggest adapted checks and fictional test data, and draft this report template. We ran every check and recorded the actual results ourselves.
