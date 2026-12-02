@@ -1,0 +1,264 @@
+3. Data Dictionary
+Staff
+Attribute
+Description
+Data type
+Required
+Key
+Validation/
+Constraint
+Default / Notes
+ staff_id
+Unique identifier for each staff
+member
+INT 
+ Yes
+ PK
+Unique
+ Auto-incriment
+ full_name
+Staff member’s name 
+VARCHAR(100)
+ Yes
+- 
+Cannot be blank
+ -
+ email
+Work email for contact and
+notifications
+ VARCHAR(254)
+ Yes
+ -
+Unique, valid email format
+ -
+ role
+Job role (e.g., content owner,
+events lead)
+ VARCHAR(50)
+ Yes
+ -
+Cannot be blank
+ -
+
+WebPage
+Attribute
+Description
+Data type
+Required
+Key
+Validation/
+Constraint
+Default / Notes
+page_id
+Unique identifier for a website
+page
+INT
+Yes
+PK
+Unique
+Auto-incriment
+page_title
+Display title of the page
+VARCHAR(150)
+Yes
+-
+Cannot be blank
+-
+page_slug
+The page's URL address (e.g.,
+/nonprofits)
+VARCHAR(150)
+Yes
+-
+Unique, lowercase, no spaces
+-
+
+ContentItem
+Attribute
+Description
+Data type
+Required
+Key
+Validation/
+Constraint
+Default / Notes
+content_id
+Unique identifier for a section of
+site content
+INT
+Yes
+PK
+Unique
+Auto-incriment
+owner_staff_id
+Staff member responsible for the
+content's accuracy
+INT
+Yes
+FK
+Must match existing id
+-
+page_id
+Page where the content appears 
+INT
+Yes
+FK
+Must match existing id
+-
+title
+Short name of the content section
+VARCHAR(150)
+Yes
+-
+Cannot be blank
+-
+body
+The public-facing text 
+TEXT
+Yes
+-
+Cannot be blank
+-
+status
+Where the item is in the update
+process
+ENUM
+Yes
+-
+Current, needs update, pending review, archived
+Default: Current
+laft_reviewed_date
+Date staff last confirmed the
+content is accurate
+DATE
+Yes
+-
+Cannot be a future date
+Defaults to creation date, drives 90-day
+stale check
+is_published
+Whether the item shows on the
+public site
+BOOLEAN
+Yes
+-
+Must be FALSE if status =
+Archived
+Default: FALSE
+
+UpdateRequest
+Attribute
+Description
+Data type
+Required
+Key
+Validation/
+Constraint
+Default / Notes
+request_id
+Unique identifier for an update
+request
+INT
+Yes
+PK
+Unique
+Auto-Increment
+content_id
+Content item the request is about
+INT
+Yes
+FK
+Must match existing id
+-
+staff_id
+Staff member who submitted the
+request
+INT
+Yes
+FK
+Must match existing id
+-
+Proposed_
+details
+The corrected or new information
+TEXT
+Yes
+-
+Cannot be blank
+-
+request_status
+Where the request is in review
+ENUM
+Yes
+-
+Pending, approved, rejected
+Default: Pending
+submitted_at
+When the request was submitted
+DATETIME
+Yes
+-
+Set automatically
+Default: current date/time
+reviewed_at
+When the request was approved
+or rejected
+DATETIME
+No
+-
+Not earlier than submitted_at, required once approved/rejected 
+NULL while pending
+
+Audience
+Attribute
+Description
+Data type
+Required
+Key
+Validation/
+Constraint
+Default / Notes
+audience_id
+Unique identifier for an audience
+group
+INT
+Yes
+PK
+Unique
+Auto-incriment
+audience_name
+Group name (e.g., Nonprofits,
+Event Renters, Community
+Members, Tenants)
+VARCHAR(80)
+Yes
+-
+Unique, cannot be blank
+-
+
+ContentAudience
+Attribute
+Description
+Data type
+Required
+Key
+Validation/
+Constraint
+Default / Notes
+content_id
+Content item being targeted
+INT
+Yes
+FK
+Composite PK with
+audience_id
+-
+audiance_id
+Audience the content targets
+INT
+Yes
+FK
+Composite PK prevents
+duplicate links
+-
+
